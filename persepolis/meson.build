@@ -55,6 +55,7 @@ scripts_sources = [
   'scripts/log_window.py',
   'scripts/persepolis.py',
   'scripts/setting.py',
+  'scripts/translation.py',
   'scripts/video_finder.py',
   'scripts/ytdlp_downloader.py',
   ]

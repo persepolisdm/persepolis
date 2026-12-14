@@ -34,13 +34,6 @@ class AfterDownloadWindow(AfterDownloadWindow_Ui):
         self.dict = dict
         self.parent = parent
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
-
         # connecting buttons
         self.open_pushButtun.clicked.connect(self.openFile)
         self.open_folder_pushButtun.clicked.connect(self.openFolder)

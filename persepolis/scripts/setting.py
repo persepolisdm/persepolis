@@ -90,12 +90,7 @@ class PreferencesWindow(Setting_Ui):
         else:
             self.dont_check_certificate_checkBox.setChecked(False)
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
+        # translation is provided by the application-wide translator
 
         # wait_queue
         wait_queue_list = self.persepolis_setting.value('wait-queue')
@@ -916,7 +911,13 @@ class PreferencesWindow(Setting_Ui):
 
         # language
         locale = str(self.lang_comboBox.itemData(self.lang_comboBox.currentIndex()))
+        old_locale = str(self.first_key_value_dict.get('locale', ''))
         self.persepolis_setting.setValue('locale', locale)
+
+        # apply the new language immediately, without restarting
+        if locale != old_locale:
+            from persepolis.scripts import translation
+            translation.set_locale(locale)
 
         # color_scheme
         color_scheme = self.color_comboBox.currentText()
@@ -1194,7 +1195,7 @@ class PreferencesWindow(Setting_Ui):
         show_message_box = False
         for key in self.first_key_value_dict.keys():
             if self.first_key_value_dict[key] != self.second_key_value_dict[key]:
-                if key in ['locale', 'download_path',
+                if key in ['download_path',
                            'custom-font', 'max-tries', 'chunk-size',
                            'retry-wait', 'timeout', 'connections',
                            'style', 'font', 'font-size', 'color-scheme',

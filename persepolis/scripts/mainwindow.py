@@ -604,13 +604,6 @@ class MainWindow(MainWindow_Ui):
         icons = ':/' + \
             str(self.persepolis_setting.value('settings/icons')) + '/'
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
-
         # this variable is changed to True,
         # if user highlights multiple items in download_table
         self.multi_items_selected = False

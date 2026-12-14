@@ -69,13 +69,6 @@ class VideoFinderProgressWindow(VideoFinderProgressWindow_Ui):
 
         self.after_pushButton.clicked.connect(self.afterPushButtonPressed)
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
-
         self.after_comboBox.currentIndexChanged.connect(self.afterComboBoxChanged)
 
         # speed limit

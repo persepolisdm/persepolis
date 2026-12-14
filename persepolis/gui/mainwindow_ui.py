@@ -15,11 +15,11 @@
 try:
     from PySide6.QtWidgets import QDial, QHeaderView, QPushButton, QComboBox, QMenu, QTreeView, QSplitter, QHBoxLayout, QVBoxLayout, QTableWidgetItem, QAbstractItemView, QToolBar, QMenuBar, QStatusBar, QTableWidget, QMainWindow, QWidget, QFrame, QCheckBox, QLabel
     from PySide6.QtGui import QShortcut, QAction, QCursor, QIcon, QStandardItemModel
-    from PySide6.QtCore import QCoreApplication, QRect, Qt, QTranslator, QLocale
+    from PySide6.QtCore import QCoreApplication, QEvent, QRect, Qt, QTranslator, QLocale
 except ImportError:
     from PyQt5.QtWidgets import QDial, QHeaderView, QShortcut, QPushButton, QComboBox, QTreeView, QSplitter, QHBoxLayout, QVBoxLayout, QMenu, QTableWidgetItem, QAbstractItemView, QToolBar, QMenuBar, QStatusBar, QTableWidget, QAction, QMainWindow, QWidget, QFrame, QCheckBox, QLabel
     from PyQt5.QtGui import QCursor, QIcon, QStandardItemModel
-    from PyQt5.QtCore import QCoreApplication, QRect, Qt, QTranslator, QLocale
+    from PyQt5.QtCore import QCoreApplication, QEvent, QRect, Qt, QTranslator, QLocale
 
 from persepolis.gui import resources
 from persepolis.gui.customized_widgets import MyQDateTimeEdit
@@ -42,12 +42,7 @@ class MenuWidget(QPushButton):
         icons = ':/' + \
             str(self.parent.persepolis_setting.value('settings/icons')) + '/'
 
-        # add support for other languages
-        locale = str(self.parent.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
+        # translation is provided by the application-wide translator
 
         # set ui direction
         ui_direction = self.parent.persepolis_setting.value('ui_direction')
@@ -64,92 +59,107 @@ class MenuWidget(QPushButton):
         self.setIcon(QIcon(icons + 'menu'))
         self.setStyleSheet("""QPushButton{border: none; background-color: transparent; padding: 0px}""")
 
-        fileMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'File'))
-        editMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Edit'))
-        viewMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'View'))
-        downloadMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Download'))
-        queueMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Queue'))
-        videoFinderMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Video Finder'))
-        helpMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Help'))
+        self.fileMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'File'))
+        self.editMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Edit'))
+        self.viewMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'View'))
+        self.downloadMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Download'))
+        self.queueMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Queue'))
+        self.videoFinderMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Video Finder'))
+        self.helpMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Help'))
 
-        sortMenu = viewMenu.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Sort by'))
+        self.sortMenu = self.viewMenu.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Sort by'))
 
-        videoFinderMenu.addAction(self.parent.videoFinderAddLinkAction)
+        self.videoFinderMenu.addAction(self.parent.videoFinderAddLinkAction)
 
-        downloadMenu.addAction(self.parent.stopAllAction)
+        self.downloadMenu.addAction(self.parent.stopAllAction)
 
-        sortMenu.addAction(self.parent.sort_file_name_Action)
+        self.sortMenu.addAction(self.parent.sort_file_name_Action)
 
-        sortMenu.addAction(self.parent.sort_file_size_Action)
+        self.sortMenu.addAction(self.parent.sort_file_size_Action)
 
-        sortMenu.addAction(self.parent.sort_first_try_date_Action)
+        self.sortMenu.addAction(self.parent.sort_first_try_date_Action)
 
-        sortMenu.addAction(self.parent.sort_last_try_date_Action)
+        self.sortMenu.addAction(self.parent.sort_last_try_date_Action)
 
-        sortMenu.addAction(self.parent.sort_download_status_Action)
+        self.sortMenu.addAction(self.parent.sort_download_status_Action)
 
-        viewMenu.addAction(self.parent.trayAction)
+        self.viewMenu.addAction(self.parent.trayAction)
 
-        viewMenu.addAction(self.parent.showMenuBarAction)
+        self.viewMenu.addAction(self.parent.showMenuBarAction)
 
-        viewMenu.addAction(self.parent.showSidePanelAction)
+        self.viewMenu.addAction(self.parent.showSidePanelAction)
 
-        viewMenu.addAction(self.parent.minimizeAction)
+        self.viewMenu.addAction(self.parent.minimizeAction)
 
-        fileMenu.addAction(self.parent.addlinkAction)
+        self.fileMenu.addAction(self.parent.addlinkAction)
 
-        fileMenu.addAction(self.parent.addtextfileAction)
+        self.fileMenu.addAction(self.parent.addtextfileAction)
 
-        fileMenu.addAction(self.parent.addFromClipboardAction)
+        self.fileMenu.addAction(self.parent.addFromClipboardAction)
 
-        downloadMenu.addAction(self.parent.resumeAction)
+        self.downloadMenu.addAction(self.parent.resumeAction)
 
-        downloadMenu.addAction(self.parent.pauseAction)
+        self.downloadMenu.addAction(self.parent.pauseAction)
 
-        downloadMenu.addAction(self.parent.stopAction)
+        self.downloadMenu.addAction(self.parent.stopAction)
 
-        downloadMenu.addAction(self.parent.propertiesAction)
+        self.downloadMenu.addAction(self.parent.propertiesAction)
 
-        downloadMenu.addAction(self.parent.progressAction)
+        self.downloadMenu.addAction(self.parent.progressAction)
 
-        fileMenu.addAction(self.parent.openFileAction)
+        self.fileMenu.addAction(self.parent.openFileAction)
 
-        fileMenu.addAction(self.parent.openDownloadFolderAction)
+        self.fileMenu.addAction(self.parent.openDownloadFolderAction)
 
-        fileMenu.addAction(self.parent.openDefaultDownloadFolderAction)
+        self.fileMenu.addAction(self.parent.openDefaultDownloadFolderAction)
 
-        fileMenu.addAction(self.parent.exitAction)
+        self.fileMenu.addAction(self.parent.exitAction)
 
-        editMenu.addAction(self.parent.clearAction)
+        self.editMenu.addAction(self.parent.clearAction)
 
-        editMenu.addAction(self.parent.removeSelectedAction)
+        self.editMenu.addAction(self.parent.removeSelectedAction)
 
-        editMenu.addAction(self.parent.deleteSelectedAction)
+        self.editMenu.addAction(self.parent.deleteSelectedAction)
 
-        queueMenu.addAction(self.parent.createQueueAction)
+        self.queueMenu.addAction(self.parent.createQueueAction)
 
-        queueMenu.addAction(self.parent.removeQueueAction)
+        self.queueMenu.addAction(self.parent.removeQueueAction)
 
-        queueMenu.addAction(self.parent.startQueueAction)
+        self.queueMenu.addAction(self.parent.startQueueAction)
 
-        queueMenu.addAction(self.parent.stopQueueAction)
+        self.queueMenu.addAction(self.parent.stopQueueAction)
 
-        queueMenu.addAction(self.parent.moveUpSelectedAction)
+        self.queueMenu.addAction(self.parent.moveUpSelectedAction)
 
-        queueMenu.addAction(self.parent.moveDownSelectedAction)
+        self.queueMenu.addAction(self.parent.moveDownSelectedAction)
 
-        editMenu.addAction(self.parent.preferencesAction)
+        self.editMenu.addAction(self.parent.preferencesAction)
 
-        helpMenu.addAction(self.parent.aboutAction)
+        self.helpMenu.addAction(self.parent.aboutAction)
 
-        helpMenu.addAction(self.parent.issueAction)
+        self.helpMenu.addAction(self.parent.issueAction)
 
-        helpMenu.addAction(self.parent.logAction)
+        self.helpMenu.addAction(self.parent.logAction)
 
-        helpMenu.addAction(self.parent.helpAction)
+        self.helpMenu.addAction(self.parent.helpAction)
+
+    def retranslateUi(self):
+        self.fileMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'File'))
+        self.editMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'Edit'))
+        self.viewMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'View'))
+        self.downloadMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'Download'))
+        self.queueMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'Queue'))
+        self.videoFinderMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'Video Finder'))
+        self.helpMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'Help'))
+        self.sortMenu.setTitle(QCoreApplication.translate("mainwindow_ui_tr", 'Sort by'))
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.LanguageChange:
+            self.retranslateUi()
+        super().changeEvent(event)
 
 
-# viewMenu submenus
+# self.viewMenu submenus
 # DownloadTableWidget Class adds QMenu to QTableWidget Class
 class DownloadTableWidget(QTableWidget):
     def __init__(self, parent):
@@ -205,13 +215,6 @@ class MainWindow_Ui(QMainWindow):
         super().__init__()
         # MainWindow
         self.persepolis_setting = persepolis_setting
-
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
 
         # set ui direction
         ui_direction = self.persepolis_setting.value('ui_direction')
@@ -452,16 +455,16 @@ class MainWindow_Ui(QMainWindow):
         self.menubar = QMenuBar(self)
         self.menubar.setGeometry(QRect(0, 0, 600, 24))
         self.setMenuBar(self.menubar)
-        fileMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&File'))
-        editMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Edit'))
-        viewMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&View'))
-        downloadMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Download'))
-        queueMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Queue'))
-        videoFinderMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'V&ideo Finder'))
-        helpMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Help'))
+        self.fileMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&File'))
+        self.editMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Edit'))
+        self.viewMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&View'))
+        self.downloadMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Download'))
+        self.queueMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Queue'))
+        self.videoFinderMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'V&ideo Finder'))
+        self.helpMenu = self.menubar.addMenu(QCoreApplication.translate("mainwindow_ui_tr", '&Help'))
 
-        # viewMenu submenus
-        sortMenu = viewMenu.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Sort by'))
+        # self.viewMenu submenus
+        self.sortMenu = self.viewMenu.addMenu(QCoreApplication.translate("mainwindow_ui_tr", 'Sort by'))
 
         # statusbar
         self.statusbar = QStatusBar(self)
@@ -491,55 +494,55 @@ class MainWindow_Ui(QMainWindow):
         self.videoFinderAddLinkAction_shortcut = QShortcut(self.persepolis_setting.value(
             'video_finder_shortcut'), self, self.showVideoFinderAddLinkWindow)
 
-        videoFinderMenu.addAction(self.videoFinderAddLinkAction)
+        self.videoFinderMenu.addAction(self.videoFinderAddLinkAction)
 
         # stopAllAction
         self.stopAllAction = QAction(QIcon(icons + 'stop_all'), QCoreApplication.translate("mainwindow_ui_tr", 'Stop All Active Downloads'),
                                      self, statusTip='Stop All Active Downloads', triggered=self.stopAllDownloads)
-        downloadMenu.addAction(self.stopAllAction)
+        self.downloadMenu.addAction(self.stopAllAction)
 
         # sort_file_name_Action
         self.sort_file_name_Action = QAction(
             QCoreApplication.translate("mainwindow_ui_tr", 'File Name'), self, triggered=self.sortByName)
-        sortMenu.addAction(self.sort_file_name_Action)
+        self.sortMenu.addAction(self.sort_file_name_Action)
 
         # sort_file_size_Action
         self.sort_file_size_Action = QAction(
             QCoreApplication.translate("mainwindow_ui_tr", 'File Size'), self, triggered=self.sortBySize)
-        sortMenu.addAction(self.sort_file_size_Action)
+        self.sortMenu.addAction(self.sort_file_size_Action)
 
         # sort_first_try_date_Action
         self.sort_first_try_date_Action = QAction(
             QCoreApplication.translate("mainwindow_ui_tr", 'First Try Date'), self, triggered=self.sortByFirstTry)
-        sortMenu.addAction(self.sort_first_try_date_Action)
+        self.sortMenu.addAction(self.sort_first_try_date_Action)
 
         # sort_last_try_date_Action
         self.sort_last_try_date_Action = QAction(
             QCoreApplication.translate("mainwindow_ui_tr", 'Last Try Date'), self, triggered=self.sortByLastTry)
-        sortMenu.addAction(self.sort_last_try_date_Action)
+        self.sortMenu.addAction(self.sort_last_try_date_Action)
 
         # sort_download_status_Action
         self.sort_download_status_Action = QAction(
             QCoreApplication.translate("mainwindow_ui_tr", 'Download Status'), self, triggered=self.sortByStatus)
-        sortMenu.addAction(self.sort_download_status_Action)
+        self.sortMenu.addAction(self.sort_download_status_Action)
 
         # trayAction
         self.trayAction = QAction(QCoreApplication.translate("mainwindow_ui_tr", 'Show System Tray Icon'), self,
                                   statusTip=QCoreApplication.translate("mainwindow_ui_tr", "Show/Hide system tray icon"), triggered=self.showTray)
         self.trayAction.setCheckable(True)
-        viewMenu.addAction(self.trayAction)
+        self.viewMenu.addAction(self.trayAction)
 
         # showMenuBarAction
         self.showMenuBarAction = QAction(
             QCoreApplication.translate("mainwindow_ui_tr", 'Show Menubar'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Show Menubar'), triggered=self.showMenuBar)
         self.showMenuBarAction.setCheckable(True)
-        viewMenu.addAction(self.showMenuBarAction)
+        self.viewMenu.addAction(self.showMenuBarAction)
 
         # showSidePanelAction
         self.showSidePanelAction = QAction(
             QCoreApplication.translate("mainwindow_ui_tr", 'Show Side Panel'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Show Side Panel'), triggered=self.showSidePanel)
         self.showSidePanelAction.setCheckable(True)
-        viewMenu.addAction(self.showSidePanelAction)
+        self.viewMenu.addAction(self.showSidePanelAction)
 
         # minimizeAction
         self.minimizeAction = QAction(QIcon(icons + 'minimize'), QCoreApplication.translate("mainwindow_ui_tr", 'Minimize to System Tray'), self,
@@ -547,7 +550,7 @@ class MainWindow_Ui(QMainWindow):
 
         self.minimizeAction_shortcut = QShortcut(
             self.persepolis_setting.value('hide_window_shortcut'), self, self.minMaxTray)
-        viewMenu.addAction(self.minimizeAction)
+        self.viewMenu.addAction(self.minimizeAction)
 
         # addlinkAction
         self.addlinkAction = QAction(QIcon(icons + 'add'), QCoreApplication.translate("mainwindow_ui_tr", 'Add New Download Link...'), self,
@@ -555,7 +558,7 @@ class MainWindow_Ui(QMainWindow):
 
         self.addlinkAction_shortcut = QShortcut(self.persepolis_setting.value(
             'add_new_download_shortcut'), self, self.addLinkButtonPressed)
-        fileMenu.addAction(self.addlinkAction)
+        self.fileMenu.addAction(self.addlinkAction)
 
         # importText
         self.addtextfileAction = QAction(QIcon(icons + 'file'), QCoreApplication.translate("mainwindow_ui_tr", 'Import Links from Text File...'), self,
@@ -564,60 +567,60 @@ class MainWindow_Ui(QMainWindow):
         self.addtextfileAction_shortcut = QShortcut(
             self.persepolis_setting.value('import_text_shortcut'), self, self.importText)
 
-        fileMenu.addAction(self.addtextfileAction)
+        self.fileMenu.addAction(self.addtextfileAction)
 
         # importText From Clipboard
         self.addFromClipboardAction = QAction(QIcon(icons + 'clipboard'), QCoreApplication.translate("mainwindow_ui_tr", 'Import Links from Clipboard...'), self,
                                               statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Import Links From Clipboard'), triggered=self.importLinksFromClipboard)
 
-        fileMenu.addAction(self.addFromClipboardAction)
+        self.fileMenu.addAction(self.addFromClipboardAction)
 
         # resumeAction
         self.resumeAction = QAction(QIcon(icons + 'play'), QCoreApplication.translate("mainwindow_ui_tr", 'Resume Download'), self,
                                     statusTip=QCoreApplication.translate("mainwindow_ui_tr", "Resume Download"), triggered=self.resumeButtonPressed)
 
-        downloadMenu.addAction(self.resumeAction)
+        self.downloadMenu.addAction(self.resumeAction)
 
         # pauseAction
         self.pauseAction = QAction(QIcon(icons + 'pause'), QCoreApplication.translate("mainwindow_ui_tr", 'Pause Download'), self,
                                    statusTip=QCoreApplication.translate("mainwindow_ui_tr", "Pause Download"), triggered=self.pauseButtonPressed)
 
-        downloadMenu.addAction(self.pauseAction)
+        self.downloadMenu.addAction(self.pauseAction)
 
         # stopAction
         self.stopAction = QAction(QIcon(icons + 'stop'), QCoreApplication.translate("mainwindow_ui_tr", 'Stop Download'), self,
                                   statusTip=QCoreApplication.translate("mainwindow_ui_tr", "Stop/Cancel Download"), triggered=self.stopButtonPressed)
 
-        downloadMenu.addAction(self.stopAction)
+        self.downloadMenu.addAction(self.stopAction)
 
         # propertiesAction
         self.propertiesAction = QAction(QIcon(icons + 'setting'), QCoreApplication.translate("mainwindow_ui_tr", 'Properties'), self,
                                         statusTip=QCoreApplication.translate("mainwindow_ui_tr", "Properties"), triggered=self.propertiesButtonPressed)
 
-        downloadMenu.addAction(self.propertiesAction)
+        self.downloadMenu.addAction(self.propertiesAction)
 
         # progressAction
         self.progressAction = QAction(QIcon(icons + 'window'), QCoreApplication.translate("mainwindow_ui_tr", 'Progress'), self,
                                       statusTip=QCoreApplication.translate("mainwindow_ui_tr", "Progress"), triggered=self.progressButtonPressed)
 
-        downloadMenu.addAction(self.progressAction)
+        self.downloadMenu.addAction(self.progressAction)
 
         # openFileAction
         self.openFileAction = QAction(QIcon(
             icons + 'file'), QCoreApplication.translate("mainwindow_ui_tr", 'Open File...'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Open File...'), triggered=self.openFile)
-        fileMenu.addAction(self.openFileAction)
+        self.fileMenu.addAction(self.openFileAction)
 
         # openDownloadFolderAction
         self.openDownloadFolderAction = QAction(QIcon(
             icons + 'folder'), QCoreApplication.translate("mainwindow_ui_tr", 'Open Download Folder'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Open Download Folder'), triggered=self.openDownloadFolder)
 
-        fileMenu.addAction(self.openDownloadFolderAction)
+        self.fileMenu.addAction(self.openDownloadFolderAction)
 
         # openDefaultDownloadFolderAction
         self.openDefaultDownloadFolderAction = QAction(QIcon(
             icons + 'folder'), QCoreApplication.translate("mainwindow_ui_tr", 'Open Default Download Folder'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Open Default Download Folder'), triggered=self.openDefaultDownloadFolder)
 
-        fileMenu.addAction(self.openDefaultDownloadFolderAction)
+        self.fileMenu.addAction(self.openDefaultDownloadFolderAction)
 
         # exitAction
         self.exitAction = QAction(QIcon(icons + 'exit'), QCoreApplication.translate("mainwindow_ui_tr", 'Exit'), self,
@@ -625,12 +628,12 @@ class MainWindow_Ui(QMainWindow):
 
         self.exitAction_shortcut = QShortcut(self.persepolis_setting.value('quit_shortcut'), self, self.closeAction)
 
-        fileMenu.addAction(self.exitAction)
+        self.fileMenu.addAction(self.exitAction)
 
         # clearAction
         self.clearAction = QAction(QIcon(icons + 'multi_remove'), QCoreApplication.translate("mainwindow_ui_tr", 'Clear Download List'),
                                    self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Clear all items in download list'), triggered=self.clearDownloadList)
-        editMenu.addAction(self.clearAction)
+        self.editMenu.addAction(self.clearAction)
 
         # removeSelectedAction
         self.removeSelectedAction = QAction(QIcon(icons + 'remove'), QCoreApplication.translate("mainwindow_ui_tr", 'Remove Selected Downloads from List'),
@@ -639,7 +642,7 @@ class MainWindow_Ui(QMainWindow):
         self.removeSelectedAction_shortcut = QShortcut(
             self.persepolis_setting.value('remove_shortcut'), self, self.removeSelected)
 
-        editMenu.addAction(self.removeSelectedAction)
+        self.editMenu.addAction(self.removeSelectedAction)
         self.removeSelectedAction.setEnabled(False)
 
         # deleteSelectedAction
@@ -649,37 +652,37 @@ class MainWindow_Ui(QMainWindow):
         self.deleteSelectedAction_shortcut = QShortcut(
             self.persepolis_setting.value('delete_shortcut'), self, self.deleteSelected)
 
-        editMenu.addAction(self.deleteSelectedAction)
+        self.editMenu.addAction(self.deleteSelectedAction)
         self.deleteSelectedAction.setEnabled(False)
 
         # moveSelectedDownloadsAction
         self.moveSelectedDownloadsAction = QAction(QIcon(icons + 'folder'), QCoreApplication.translate("mainwindow_ui_tr", 'Move Selected Download Files to Another Folder...'),
                                                    self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Move Selected Download Files to Another Folder'), triggered=self.moveSelectedDownloads)
 
-        editMenu.addAction(self.moveSelectedDownloadsAction)
+        self.editMenu.addAction(self.moveSelectedDownloadsAction)
         self.moveSelectedDownloadsAction.setEnabled(False)
 
         # createQueueAction
         self.createQueueAction = QAction(QIcon(icons + 'add_queue'), QCoreApplication.translate("mainwindow_ui_tr", 'Create New Queue...'),
                                          self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Create new download queue'), triggered=self.createQueue)
-        queueMenu.addAction(self.createQueueAction)
+        self.queueMenu.addAction(self.createQueueAction)
 
         # removeQueueAction
         self.removeQueueAction = QAction(QIcon(icons + 'remove_queue'), QCoreApplication.translate("mainwindow_ui_tr", 'Remove Queue'),
                                          self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Remove this queue'), triggered=self.removeQueue)
-        queueMenu.addAction(self.removeQueueAction)
+        self.queueMenu.addAction(self.removeQueueAction)
 
         # startQueueAction
         self.startQueueAction = QAction(QIcon(
             icons + 'start_queue'), QCoreApplication.translate("mainwindow_ui_tr", 'Start this queue'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Start Queue'), triggered=self.startQueue)
 
-        queueMenu.addAction(self.startQueueAction)
+        self.queueMenu.addAction(self.startQueueAction)
 
         # stopQueueAction
         self.stopQueueAction = QAction(QIcon(
             icons + 'stop_queue'), QCoreApplication.translate("mainwindow_ui_tr", 'Stop this queue'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Stop Queue'), triggered=self.stopQueue)
 
-        queueMenu.addAction(self.stopQueueAction)
+        self.queueMenu.addAction(self.stopQueueAction)
 
         # moveUpSelectedAction
         self.moveUpSelectedAction = QAction(QIcon(icons + 'multi_up'), QCoreApplication.translate("mainwindow_ui_tr", 'Move Selected Items Up'), self,
@@ -688,7 +691,7 @@ class MainWindow_Ui(QMainWindow):
         self.moveUpSelectedAction_shortcut = QShortcut(self.persepolis_setting.value(
             'move_up_selection_shortcut'), self, self.moveUpSelected)
 
-        queueMenu.addAction(self.moveUpSelectedAction)
+        self.queueMenu.addAction(self.moveUpSelectedAction)
 
         # moveDownSelectedAction
         self.moveDownSelectedAction = QAction(QIcon(icons + 'multi_down'), QCoreApplication.translate("mainwindow_ui_tr", 'Move Selected Items Down'),
@@ -696,32 +699,32 @@ class MainWindow_Ui(QMainWindow):
         self.moveDownSelectedAction_shortcut = QShortcut(self.persepolis_setting.value(
             'move_down_selection_shortcut'), self, self.moveDownSelected)
 
-        queueMenu.addAction(self.moveDownSelectedAction)
+        self.queueMenu.addAction(self.moveDownSelectedAction)
 
         # preferencesAction
         self.preferencesAction = QAction(QIcon(icons + 'preferences'), QCoreApplication.translate("mainwindow_ui_tr", 'Preferences'),
                                          self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Preferences'), triggered=self.openPreferences, menuRole=QAction.MenuRole.PreferencesRole)
-        editMenu.addAction(self.preferencesAction)
+        self.editMenu.addAction(self.preferencesAction)
 
         # aboutAction
         self.aboutAction = QAction(QIcon(
             icons + 'about'), QCoreApplication.translate("mainwindow_ui_tr", 'About'), self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'About'), triggered=self.openAbout, menuRole=QAction.MenuRole.AboutRole)
-        helpMenu.addAction(self.aboutAction)
+        self.helpMenu.addAction(self.aboutAction)
 
         # issueAction
         self.issueAction = QAction(QIcon(icons + 'about'), QCoreApplication.translate("mainwindow_ui_tr", 'Report an Issue'),
                                    self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Report an issue'), triggered=self.reportIssue)
-        helpMenu.addAction(self.issueAction)
+        self.helpMenu.addAction(self.issueAction)
 
         # logAction
         self.logAction = QAction(QIcon(icons + 'about'), QCoreApplication.translate("mainwindow_ui_tr", 'Show Log File'),
                                  self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Help'), triggered=self.showLog)
-        helpMenu.addAction(self.logAction)
+        self.helpMenu.addAction(self.logAction)
 
         # helpAction
         self.helpAction = QAction(QIcon(icons + 'about'), QCoreApplication.translate("mainwindow_ui_tr", 'Help'),
                                   self, statusTip=QCoreApplication.translate("mainwindow_ui_tr", 'Help'), triggered=self.persepolisHelp)
-        helpMenu.addAction(self.helpAction)
+        self.helpMenu.addAction(self.helpAction)
 
         self.persepolis_setting.endGroup()
 
@@ -743,8 +746,7 @@ class MainWindow_Ui(QMainWindow):
 
         self.keep_awake_checkBox.setText(QCoreApplication.translate("mainwindow_ui_tr", "Keep System Awake!"))
         self.keep_awake_checkBox.setToolTip(
-            QCoreApplication.translate("mainwindow_ui_tr", "<html><head/><body><p>This option will prevent the system from going to sleep.\
-            It is necessary if your power manager is suspending the system automatically. </p></body></html>"))
+            QCoreApplication.translate("mainwindow_ui_tr", "<html><head/><body><p>This option will prevent the system from going to sleep.\n            It is necessary if your power manager is suspending the system automatically. </p></body></html>"))
 
         self.after_pushButton.setText(QCoreApplication.translate("mainwindow_ui_tr", "Apply"))
 
@@ -755,3 +757,154 @@ class MainWindow_Ui(QMainWindow):
 
         self.video_finder_status_label.setText(QCoreApplication.translate("mainwindow_ui_tr", "<b>Status: </b>"))
         self.muxing_status_label.setText(QCoreApplication.translate("mainwindow_ui_tr", "<b>Mixing status: </b>"))
+
+    def retranslateUi(self):
+        """Re-apply every visible string. Called when the application locale changes."""
+        tr = QCoreApplication.translate
+
+        self.setWindowTitle(tr("mainwindow_ui_tr", "Persepolis Download Manager"))
+
+        self.category_tree_model.setHorizontalHeaderLabels(
+            [tr("mainwindow_ui_tr", 'Category')])
+
+        self.download_table.setHorizontalHeaderLabels([
+            tr("mainwindow_ui_tr", 'File Name'),
+            tr("mainwindow_ui_tr", 'Status'),
+            tr("mainwindow_ui_tr", 'Size'),
+            tr("mainwindow_ui_tr", 'Downloaded'),
+            tr("mainwindow_ui_tr", 'Percentage'),
+            tr("mainwindow_ui_tr", 'Connections'),
+            tr("mainwindow_ui_tr", 'Transfer Rate'),
+            tr("mainwindow_ui_tr", 'Estimated Time Left'),
+            'Gid',
+            tr("mainwindow_ui_tr", 'Link'),
+            tr("mainwindow_ui_tr", 'First Try Date'),
+            tr("mainwindow_ui_tr", 'Last Try Date'),
+            tr("mainwindow_ui_tr", 'Category')])
+
+        self.fileMenu.setTitle(tr("mainwindow_ui_tr", '&File'))
+        self.editMenu.setTitle(tr("mainwindow_ui_tr", '&Edit'))
+        self.viewMenu.setTitle(tr("mainwindow_ui_tr", '&View'))
+        self.downloadMenu.setTitle(tr("mainwindow_ui_tr", '&Download'))
+        self.queueMenu.setTitle(tr("mainwindow_ui_tr", '&Queue'))
+        self.videoFinderMenu.setTitle(tr("mainwindow_ui_tr", 'V&ideo Finder'))
+        self.helpMenu.setTitle(tr("mainwindow_ui_tr", '&Help'))
+        self.sortMenu.setTitle(tr("mainwindow_ui_tr", 'Sort by'))
+
+        self.statusbar.showMessage(tr("mainwindow_ui_tr", "Persepolis Download Manager"))
+
+        self.videoFinderAddLinkAction.setText(tr("mainwindow_ui_tr", 'Find Video Links...'))
+        self.videoFinderAddLinkAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Download video or audio from Youtube, Vimeo, etc.'))
+        self.stopAllAction.setText(tr("mainwindow_ui_tr", 'Stop All Active Downloads'))
+        self.stopAllAction.setStatusTip(tr("mainwindow_ui_tr", 'Stop All Active Downloads'))
+        self.sort_file_name_Action.setText(tr("mainwindow_ui_tr", 'File Name'))
+        self.sort_file_size_Action.setText(tr("mainwindow_ui_tr", 'File Size'))
+        self.sort_first_try_date_Action.setText(tr("mainwindow_ui_tr", 'First Try Date'))
+        self.sort_last_try_date_Action.setText(tr("mainwindow_ui_tr", 'Last Try Date'))
+        self.sort_download_status_Action.setText(tr("mainwindow_ui_tr", 'Download Status'))
+        self.trayAction.setText(tr("mainwindow_ui_tr", 'Show System Tray Icon'))
+        self.trayAction.setStatusTip(tr("mainwindow_ui_tr", "Show/Hide system tray icon"))
+        self.showMenuBarAction.setText(tr("mainwindow_ui_tr", 'Show Menubar'))
+        self.showMenuBarAction.setStatusTip(tr("mainwindow_ui_tr", 'Show Menubar'))
+        self.showSidePanelAction.setText(tr("mainwindow_ui_tr", 'Show Side Panel'))
+        self.showSidePanelAction.setStatusTip(tr("mainwindow_ui_tr", 'Show Side Panel'))
+
+        # keep the minimize action consistent with the window's current state
+        if self.isVisible():
+            self.minimizeAction.setText(
+                tr("mainwindow_src_ui_tr", 'Minimize to system tray'))
+        else:
+            self.minimizeAction.setText(
+                tr("mainwindow_src_ui_tr", 'Show main Window'))
+
+        self.addlinkAction.setText(tr("mainwindow_ui_tr", 'Add New Download Link...'))
+        self.addlinkAction.setStatusTip(tr("mainwindow_ui_tr", "Add New Download Link"))
+        self.addtextfileAction.setText(tr("mainwindow_ui_tr", 'Import Links from Text File...'))
+        self.addtextfileAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Create a text file and put links in it, line by line!'))
+        self.addFromClipboardAction.setText(tr("mainwindow_ui_tr", 'Import Links from Clipboard...'))
+        self.addFromClipboardAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Import Links From Clipboard'))
+        self.resumeAction.setText(tr("mainwindow_ui_tr", 'Resume Download'))
+        self.resumeAction.setStatusTip(tr("mainwindow_ui_tr", "Resume Download"))
+        self.pauseAction.setText(tr("mainwindow_ui_tr", 'Pause Download'))
+        self.pauseAction.setStatusTip(tr("mainwindow_ui_tr", "Pause Download"))
+        self.stopAction.setText(tr("mainwindow_ui_tr", 'Stop Download'))
+        self.stopAction.setStatusTip(tr("mainwindow_ui_tr", "Stop/Cancel Download"))
+        self.propertiesAction.setText(tr("mainwindow_ui_tr", 'Properties'))
+        self.propertiesAction.setStatusTip(tr("mainwindow_ui_tr", "Properties"))
+        self.progressAction.setText(tr("mainwindow_ui_tr", 'Progress'))
+        self.progressAction.setStatusTip(tr("mainwindow_ui_tr", "Progress"))
+        self.openFileAction.setText(tr("mainwindow_ui_tr", 'Open File...'))
+        self.openFileAction.setStatusTip(tr("mainwindow_ui_tr", 'Open File...'))
+        self.openDownloadFolderAction.setText(tr("mainwindow_ui_tr", 'Open Download Folder'))
+        self.openDownloadFolderAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Open Download Folder'))
+        self.openDefaultDownloadFolderAction.setText(
+            tr("mainwindow_ui_tr", 'Open Default Download Folder'))
+        self.openDefaultDownloadFolderAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Open Default Download Folder'))
+        self.exitAction.setText(tr("mainwindow_ui_tr", 'Exit'))
+        self.exitAction.setStatusTip(tr("mainwindow_ui_tr", "Exit"))
+        self.clearAction.setText(tr("mainwindow_ui_tr", 'Clear Download List'))
+        self.clearAction.setStatusTip(tr("mainwindow_ui_tr", 'Clear all items in download list'))
+        self.removeSelectedAction.setText(
+            tr("mainwindow_ui_tr", 'Remove Selected Downloads from List'))
+        self.removeSelectedAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Remove Selected Downloads from List'))
+        self.deleteSelectedAction.setText(
+            tr("mainwindow_ui_tr", 'Delete Selected Download Files'))
+        self.deleteSelectedAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Delete Selected Download Files'))
+        self.moveSelectedDownloadsAction.setText(
+            tr("mainwindow_ui_tr", 'Move Selected Download Files to Another Folder...'))
+        self.moveSelectedDownloadsAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Move Selected Download Files to Another Folder'))
+        self.createQueueAction.setText(tr("mainwindow_ui_tr", 'Create New Queue...'))
+        self.createQueueAction.setStatusTip(tr("mainwindow_ui_tr", 'Create new download queue'))
+        self.removeQueueAction.setText(tr("mainwindow_ui_tr", 'Remove Queue'))
+        self.removeQueueAction.setStatusTip(tr("mainwindow_ui_tr", 'Remove this queue'))
+        self.startQueueAction.setText(tr("mainwindow_ui_tr", 'Start this queue'))
+        self.startQueueAction.setStatusTip(tr("mainwindow_ui_tr", 'Start Queue'))
+        self.stopQueueAction.setText(tr("mainwindow_ui_tr", 'Stop this queue'))
+        self.stopQueueAction.setStatusTip(tr("mainwindow_ui_tr", 'Stop Queue'))
+        self.moveUpSelectedAction.setText(tr("mainwindow_ui_tr", 'Move Selected Items Up'))
+        self.moveUpSelectedAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Move currently selected items up by one row'))
+        self.moveDownSelectedAction.setText(
+            tr("mainwindow_ui_tr", 'Move Selected Items Down'))
+        self.moveDownSelectedAction.setStatusTip(
+            tr("mainwindow_ui_tr", 'Move currently selected items down by one row'))
+        self.preferencesAction.setText(tr("mainwindow_ui_tr", 'Preferences'))
+        self.preferencesAction.setStatusTip(tr("mainwindow_ui_tr", 'Preferences'))
+        self.aboutAction.setText(tr("mainwindow_ui_tr", 'About'))
+        self.aboutAction.setStatusTip(tr("mainwindow_ui_tr", 'About'))
+        self.issueAction.setText(tr("mainwindow_ui_tr", 'Report an Issue'))
+        self.issueAction.setStatusTip(tr("mainwindow_ui_tr", 'Report an issue'))
+        self.logAction.setText(tr("mainwindow_ui_tr", 'Show Log File'))
+        self.logAction.setStatusTip(tr("mainwindow_ui_tr", 'Help'))
+        self.helpAction.setText(tr("mainwindow_ui_tr", 'Help'))
+        self.helpAction.setStatusTip(tr("mainwindow_ui_tr", 'Help'))
+
+        self.queue_panel_show_button.setText(tr("mainwindow_ui_tr", "Hide Options"))
+        self.start_checkBox.setText(tr("mainwindow_ui_tr", "Start Time"))
+        self.end_checkBox.setText(tr("mainwindow_ui_tr", "End Time"))
+        self.reverse_checkBox.setText(
+            tr("mainwindow_ui_tr", "Download bottom of\n the list first"))
+        self.after_checkBox.setText(tr("mainwindow_ui_tr", "After download"))
+        self.after_comboBox.setItemText(0, tr("mainwindow_ui_tr", "Shut Down"))
+        self.keep_awake_checkBox.setText(tr("mainwindow_ui_tr", "Keep System Awake!"))
+        self.keep_awake_checkBox.setToolTip(
+            tr("mainwindow_ui_tr", "<html><head/><body><p>This option will prevent the system from going to sleep.\n            It is necessary if your power manager is suspending the system automatically. </p></body></html>"))
+        self.after_pushButton.setText(tr("mainwindow_ui_tr", "Apply"))
+        self.muxing_pushButton.setText(tr("mainwindow_ui_tr", "Start Mixing"))
+        self.video_label.setText(tr("mainwindow_ui_tr", "<b>Video File Status: </b>"))
+        self.audio_label.setText(tr("mainwindow_ui_tr", "<b>Audio File Status: </b>"))
+        self.video_finder_status_label.setText(tr("mainwindow_ui_tr", "<b>Status: </b>"))
+        self.muxing_status_label.setText(tr("mainwindow_ui_tr", "<b>Mixing status: </b>"))
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.LanguageChange:
+            self.retranslateUi()
+        super().changeEvent(event)
