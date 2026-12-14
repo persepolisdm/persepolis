@@ -258,13 +258,6 @@ class VideoFinderAddLink(AddLinkWindow):
 
         self.media_title = ''
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
-
         # extension_label
         self.extension_label = QLabel(self.link_frame)
         self.change_name_horizontalLayout.addWidget(self.extension_label)

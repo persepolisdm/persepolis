@@ -30,6 +30,7 @@ import json
 import struct
 import argparse
 from persepolis.scripts import osCommands
+from persepolis.scripts import translation
 from persepolis.scripts.useful_tools import osAndDesktopEnvironment, determineConfigFolder
 from persepolis.constants import OS
 from persepolis.constants import VERSION
@@ -425,6 +426,9 @@ def main():
 
         # Persepolis setting
         persepolis_download_manager.setting = QSettings('persepolis_download_manager', 'persepolis')
+
+        # one application-wide translator; lets us switch language at runtime
+        translation.init(persepolis_download_manager.setting)
 
         # get user's desired font and style , ... from setting
         custom_font = persepolis_download_manager.setting.value('settings/custom-font')

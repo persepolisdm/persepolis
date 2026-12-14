@@ -32,13 +32,6 @@ class KeyCapturingWindow_Ui(QWidget):
 
         self.persepolis_setting = persepolis_setting
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
-
         self.setWindowIcon(QIcon.fromTheme('persepolis', QIcon(':/com.github.persepolisdm.persepolis.svg')))
         self.setWindowTitle(QCoreApplication.translate("setting_ui_tr", 'Preferences'))
 
@@ -87,13 +80,6 @@ class Setting_Ui(QWidget):
         super().__init__()
 
         self.persepolis_setting = persepolis_setting
-
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
 
         self.setWindowIcon(QIcon.fromTheme('persepolis', QIcon(':/com.github.persepolisdm.persepolis.svg')))
         self.setWindowTitle(QCoreApplication.translate("setting_ui_tr", 'Preferences'))

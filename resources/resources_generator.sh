@@ -23,7 +23,11 @@ parent_dir=`dirname $dir`
 if [ "$translate" == "1" ];then
 
     # generate ui.ts file
-    lupdate "$dir/translation_files.pro"
+    # use the PySide6 lupdate (same tool family as pyside6-rcc/lrelease below).
+    # The old plain lupdate run left ui.ts stale: most main-window strings
+    # extracted from QCoreApplication.translate() calls were missing from the
+    # catalogs, so they always fell back to English at runtime.
+    pyside6-lupdate "$dir/translation_files.pro"
     echo "$dir/locales/ui.ts is generated!"
 fi
 

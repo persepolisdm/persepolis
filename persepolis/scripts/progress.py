@@ -61,13 +61,6 @@ class ProgressWindow(ProgressWindow_Ui):
 
         self.after_pushButton.clicked.connect(self.afterPushButtonPressed)
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
-
         # speed limit
         self.limit_dial.setValue(10)
         self.limit_dial.sliderReleased.connect(self.limitDialIsReleased)

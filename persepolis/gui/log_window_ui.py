@@ -33,13 +33,6 @@ class LogWindow_Ui(QWidget):
 
         self.persepolis_setting = persepolis_setting
 
-        # add support for other languages
-        locale = str(self.persepolis_setting.value('settings/locale'))
-        QLocale.setDefault(QLocale(locale))
-        self.translator = QTranslator()
-        if self.translator.load(':/translations/locales/ui_' + locale, 'ts'):
-            QCoreApplication.installTranslator(self.translator)
-
         # set ui direction
         ui_direction = self.persepolis_setting.value('ui_direction')
 
