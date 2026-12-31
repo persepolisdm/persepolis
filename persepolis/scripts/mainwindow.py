@@ -1280,13 +1280,15 @@ class MainWindow(MainWindow_Ui):
                         value = '0%'
 
                     if video_finder_dictionary['video_completed'] == 'yes':
-                        video_status = 'Completed'
+                        video_status = QCoreApplication.translate("video_finder_progress_ui_tr", "Completed")
 
                     elif video_finder_video_gid:
-                        video_status = value + ' downloaded'
+                        video_status = QCoreApplication.translate(
+                            "video_finder_progress_ui_tr", "{value} downloaded"
+                        ).format(value=value)
 
                     else:
-                        video_status = 'Not completed'
+                        video_status = QCoreApplication.translate("video_finder_progress_ui_tr", "Not completed")
 
                     video_status = QCoreApplication.translate("video_finder_progress_ui_tr", "<b>Video file status: </b>")\
                         + video_status
@@ -1294,13 +1296,15 @@ class MainWindow(MainWindow_Ui):
                     progress_window.video_status_label.setText(video_status)
 
                     if video_finder_dictionary['audio_completed'] == 'yes':
-                        audio_status = 'Completed'
+                        audio_status = QCoreApplication.translate("video_finder_progress_ui_tr", "Completed")
 
                     elif not (video_finder_video_gid):
-                        audio_status = value + ' downloaded'
+                        audio_status = QCoreApplication.translate(
+                            "video_finder_progress_ui_tr", "{value} downloaded"
+                        ).format(value=value)
 
                     else:
-                        audio_status = 'Not completed'
+                        audio_status = QCoreApplication.translate("video_finder_progress_ui_tr", "Not completed")
 
                     audio_status = QCoreApplication.translate("video_finder_progress_ui_tr", "<b>Audio file status: </b>")\
                         + audio_status
@@ -1308,9 +1312,9 @@ class MainWindow(MainWindow_Ui):
                     progress_window.audio_status_label.setText(audio_status)
 
                     if video_finder_dictionary['video_completed'] == 'yes' and video_finder_dictionary['audio_completed'] == 'yes':
-                        muxing_status = 'Started!'
+                        muxing_status = QCoreApplication.translate("video_finder_progress_ui_tr", "Started!")
                     else:
-                        muxing_status = 'Not started!'
+                        muxing_status = QCoreApplication.translate("video_finder_progress_ui_tr", "Not started!")
 
                     muxing_status = QCoreApplication.translate("video_finder_progress_ui_tr", "<b>Muxing status: </b>")\
                         + muxing_status
