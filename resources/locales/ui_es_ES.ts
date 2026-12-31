@@ -1011,5 +1011,33 @@ el final de la lista</translation>
         <source>&lt;b&gt;Mixing status: &lt;/b&gt;</source>
         <translation type="unfinished"/>
     </message>
+    <message>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1283"/>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1299"/>
+        <source>Completed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1287"/>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1303"/>
+        <source>{value} downloaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1291"/>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1307"/>
+        <source>Not completed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1315"/>
+        <source>Started!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../persepolis/scripts/mainwindow.py" line="1317"/>
+        <source>Not started!</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>
